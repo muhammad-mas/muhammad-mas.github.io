@@ -19,6 +19,9 @@ function Write-Log([string]$message) {
 
 function Invoke-Logged([string]$what, [scriptblock]$command) {
   # Collected and written as UTF-8 (Windows PowerShell's >> redirection would write UTF-16).
+  # git and npm write normal progress and warnings to stderr; with 'Stop' Windows PowerShell
+  # turns that into an error, so only the exit code decides failure here.
+  $ErrorActionPreference = 'Continue'
   $output = & $command 2>&1 | Out-String
   $code = $LASTEXITCODE
   Add-Content -Path $log -Value $output.TrimEnd() -Encoding utf8

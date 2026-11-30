@@ -355,6 +355,38 @@ ul {
   background: var(--accent-wash);
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav__link {
+    position: relative;
+  }
+
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.625rem 0.2rem;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease-out;
+    pointer-events: none;
+  }
+
+  .nav__link:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+
+  .hero__actions .button:is(:hover, :focus-visible) svg {
+    animation: contact-icon-hop 440ms ease-in-out;
+  }
+}
+
+@keyframes contact-icon-hop {
+  35% { transform: translateY(-3px) rotate(-9deg); }
+  65% { transform: translateY(1px) rotate(4deg); }
+  100% { transform: none; }
+}
+
 .nav-toggle {
   display: none;
 }
