@@ -119,6 +119,13 @@ html {
   }
 }
 
+/* Theme switch: one slow, even crossfade of the whole page (see useTheme). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: ease-in-out;
+}
+
 body {
   margin: 0;
   background: var(--page);
@@ -450,7 +457,14 @@ ul {
   transform: none;
 }
 
-/* Hero fades up on load, line by line */
+/* Hero slides up on load, line by line. Movement only, never opacity: the hero text is
+   the page's Largest Contentful Paint, which only counts once the text is visible. */
+@keyframes slide-in {
+  from {
+    transform: translateY(0.75rem);
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -458,20 +472,23 @@ ul {
   }
 }
 
-.hero .container > *,
+.hero .container > * {
+  animation: slide-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
 .stats > * {
   animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.hero .container > :nth-child(2) { animation-delay: 0.08s; }
-.hero .container > :nth-child(3) { animation-delay: 0.16s; }
-.hero .container > :nth-child(4) { animation-delay: 0.24s; }
-.hero .container > :nth-child(5) { animation-delay: 0.32s; }
-.hero .container > :nth-child(6) { animation-delay: 0.4s; }
-.stats > :nth-child(1) { animation-delay: 0.45s; }
-.stats > :nth-child(2) { animation-delay: 0.52s; }
-.stats > :nth-child(3) { animation-delay: 0.59s; }
-.stats > :nth-child(4) { animation-delay: 0.66s; }
+.hero .container > :nth-child(2) { animation-delay: 0.05s; }
+.hero .container > :nth-child(3) { animation-delay: 0.1s; }
+.hero .container > :nth-child(4) { animation-delay: 0.15s; }
+.hero .container > :nth-child(5) { animation-delay: 0.2s; }
+.hero .container > :nth-child(6) { animation-delay: 0.25s; }
+.stats > :nth-child(1) { animation-delay: 0.3s; }
+.stats > :nth-child(2) { animation-delay: 0.36s; }
+.stats > :nth-child(3) { animation-delay: 0.42s; }
+.stats > :nth-child(4) { animation-delay: 0.48s; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero .container > *,

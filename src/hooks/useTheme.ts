@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type Theme = 'light' | 'dark';
 
@@ -21,6 +22,12 @@ function systemTheme(): Theme {
 /** Follows the OS theme until the visitor picks one; the pick is remembered. */
 export function useTheme(): { theme: Theme; toggle: () => void } {
   const [theme, setTheme] = useState<Theme>(() => savedTheme() ?? systemTheme());
+  // The theme the page is heading to, so quick repeated clicks each flip it even
+  // while an earlier crossfade hasn't rendered yet.
+  const target = useRef(theme);
+  useEffect(() => {
+    target.current = theme;
+  }, []);
 
   useEffect(() => {
     if (savedTheme()) return;
@@ -32,16 +39,28 @@ export function useTheme(): { theme: Theme; toggle: () => void } {
   }, []);
 
   const toggle = useCallback(() => {
-    setTheme((current) => {
-      const next: Theme = current === 'dark' ? 'light' : 'dark';
+    const next: Theme = target.current === 'dark' ? 'light' : 'dark';
+    target.current = next;
+    const apply = () => {
       document.documentElement.dataset.theme = next;
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch {
         // Private mode: the choice just isn't remembered.
       }
-      return next;
-    });
+      // Render now, so the crossfade's "after" snapshot already has the new icon.
+      flushSync(() => setTheme(next));
+    };
+
+    // Crossfade the whole page instead of flashing it in one frame. Browsers without
+    // View Transitions, and visitors who prefer reduced motion, get the instant switch.
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition === 'function' && !reduceMotion) {
+      // A newer click cancels the running crossfade; that rejection is expected.
+      document.startViewTransition(apply).ready.catch(() => {});
+    } else {
+      apply();
+    }
   }, []);
 
   return { theme, toggle };
