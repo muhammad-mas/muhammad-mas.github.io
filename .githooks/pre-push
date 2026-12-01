@@ -20,7 +20,11 @@ forbidden='(^|/)\.env($|\.)|(^|/)config\.local\.json$|contrib-sync/cache/|\.(pem
 # 0. Fresh counts. Skipped when there's no local sync setup, or when the caller has just synced
 #    (the daily task sets SKIP_PREPUSH_SYNC=1).
 data=public/data/contributions.json
-if [ -z "$SKIP_PREPUSH_SYNC" ] && [ -f package.json ] && [ -f tools/contrib-sync/config.local.json ]; then
+# If the newest commit is already a counts refresh (made by this hook on the last attempt,
+# or by the daily task), don't sync again: while other repos keep getting commits the
+# counts would change every time and block the push forever.
+just_refreshed=$(git log -1 --format=%s | grep -c '^Update activity')
+if [ -z "$SKIP_PREPUSH_SYNC" ] && [ "$just_refreshed" = 0 ] && [ -f package.json ] && [ -f tools/contrib-sync/config.local.json ]; then
   echo "pre-push: refreshing commit counts (npm run sync)..." >&2
   if npm run sync --silent >/dev/null 2>&1; then
     if git ls-files --error-unmatch "$data" >/dev/null 2>&1; then
